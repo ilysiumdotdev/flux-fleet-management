@@ -5,7 +5,9 @@ metadata:
   namespace: flux-system
 spec:
   dependsOn:
-    - name: policies
+    - name: admission-policies
+    - name: network-policies
+    - name: rbac
   serviceAccountName: flux-operator
   path: ./tenants
   interval: 5m

@@ -1,7 +1,7 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: github-runner-set-contributor
+  name: github-runner-sets-full-access
   namespace: arc-runners
 rules:
   - apiGroups: ["actions.github.com"]
