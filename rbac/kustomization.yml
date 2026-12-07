@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - role-bindings/flux-github-runner-sets-full-access-binding.yml
+  - role-bindings/vault-kubernetes-auth-backend-binding.yml
+  - role-bindings/vault-kubernetes-secrets-engine-binding.yml
+  - role-bindings/vector-kubernetes-discovery-binding.yml
+  - roles/gateway-routes-full-access.yml
+  - roles/github-runner-sets-full-access.yml
+  - roles/namespace-rbac-full-access.yml
+  - roles/vault-kubernetes-secrets-engine-role.yml
+  - roles/vector-kubernetes-discovery-role.yml

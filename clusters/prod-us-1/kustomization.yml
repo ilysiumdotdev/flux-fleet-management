@@ -6,5 +6,7 @@ resources:
   - flux-system/runtime-info.yml
   - extras/longhorn.yml
   - extras/cilium-bgp.yml
-  - policies.yml
+  - admission-policies.yml
+  - network-policies.yml
+  - rbac.yml
   - tenants.yml

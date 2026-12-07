@@ -1,7 +1,7 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: flux-github-runner-set-contributor-binding
+  name: flux-github-runner-sets-full-access-binding
   namespace: arc-runners
 subjects:
   - kind: ServiceAccount
@@ -9,5 +9,5 @@ subjects:
     namespace: arc-runners
 roleRef:
   kind: Role
-  name: github-runner-set-contributor
+  name: github-runner-sets-full-access
   apiGroup: rbac.authorization.k8s.io

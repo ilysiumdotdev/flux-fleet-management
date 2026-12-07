@@ -6,13 +6,6 @@ metadata:
   annotations:
     fluxcd.controlplane.io/reconcileEvery: "5m"
 spec:
-  dependsOn:
-    - apiVersion: kustomize.toolkit.fluxcd.io/v1
-      kind: Kustomization
-      name: policies
-      namespace: flux-system
-      ready: true
-
   inputs:
     - name: "actions-runner-controller"
       namespace: "arc-system"

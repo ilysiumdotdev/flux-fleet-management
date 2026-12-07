@@ -1,0 +1,76 @@
+name: E2E Tests
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target:
+          - cluster: prod-us-1
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Flux
+        uses: controlplaneio-fluxcd/distribution/actions/setup@320aa857a45ecfaef1ed8187177f2bf4eb0575b6 # v2.10.1
+
+      - name: Setup Helm
+        uses: fluxcd/pkg/actions/helm@eb7bcf6430e51f787e8d129b5d952566fb670c2f # v0.21.0
+
+      - name: Setup Kubernetes
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+
+      - name: Bootstrap Flux
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CLUSTER: ${{ matrix.target.cluster }}
+        run: |
+          helm install flux-operator oci://ghcr.io/controlplaneio-fluxcd/charts/flux-operator \
+            --namespace flux-system \
+            --create-namespace \
+            -f clusters/$CLUSTER/flux-system/flux-operator-values.yaml \
+            --wait
+
+          kubectl -n flux-system create secret generic github-auth \
+            --from-literal=username=flux \
+            --from-literal=password="$GITHUB_TOKEN"
+
+          kubectl apply -f clusters/$CLUSTER/flux-system/flux-instance.yml
+
+          kubectl -n flux-system wait fluxinstance/flux --for=condition=Ready --timeout-5m
+      
+      - name: Verify cluster reconciliation
+        run: |
+          resources=(
+            Kustomization/flux-system/flux-system
+            Kustomization/flux-system/admission-policies.yml
+            Kustomization/flux-system/network-policies.yml
+            Kustomization/flux-system/rbac.yml
+          )
+
+          for resource in "${resources[@]}"; do
+            kind=$(echo $resource | awk -F/ '{print $1}')
+            namespace=$(echo $resource | awk -F/ '{print $2}')
+            name=$(echo $resource | awk -F/ '{print $3}')
+
+            kubectl -n $namespace wait $kind/$name --for=condition=ready --timeout=5m
+          done
+      
+      - name: Debug failure
+        if: failure()
+        run: |
+          kubectl -n flux-system get all
+          kubectl -n flux-system logs deploy/flux-operator
+          kubectl -n flux-system logs deploy/source-controller
+          kubectl -n flux-system logs deploy/kustomize-controller
+          kubectl -n flux-system logs deploy/helm-controller
+          flux get all --all-namespaces
