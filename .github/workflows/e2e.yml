@@ -46,8 +46,8 @@ jobs:
 
           kubectl apply -f clusters/$CLUSTER/flux-system/flux-instance.yml
 
-          kubectl -n flux-system wait fluxinstance/flux --for=condition=Ready --timeout-5m
-      
+          kubectl -n flux-system wait fluxinstance/flux --for=condition=Ready --timeout=5m
+
       - name: Verify cluster reconciliation
         run: |
           resources=(
@@ -64,7 +64,7 @@ jobs:
 
             kubectl -n $namespace wait $kind/$name --for=condition=ready --timeout=5m
           done
-      
+
       - name: Debug failure
         if: failure()
         run: |
